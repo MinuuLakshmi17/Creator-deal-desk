@@ -243,4 +243,4 @@ creator-deal-desk/
 
 ## Demo
 
-<p align="justify">The 2 minute demo plan: 0 to 20 seconds, what it is, paste a deal and get a verdict. 20 to 60 seconds, paste a sample brand email and watch the terms appear. 60 to 100 seconds, the score and the flags, one red flag explained. 100 to 120 seconds, the suggested counter and the saved deal. The live demo link goes here once the app is deployed.</p>
+<p align="justify">The 2 minute demo plan: 0 to 20 seconds, what it is, paste a deal and get a verdict. 20 to 60 seconds, paste a sample brand email and watch the terms appear. 60 to 100 seconds, the score and the flags, one red flag explained. 100 to 120 seconds, the suggested counter and the saved deal. Live demo: [creator-deal-desk.onrender.com](https://creator-deal-desk.onrender.com)</p>
