@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Deal Desk</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #f6f4ef; color: #222; }
+  header { background: #1d2b3a; color: #fff; padding: 20px 28px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #c9d4de; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 28px 40px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  section { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 18px; margin-bottom: 20px; }
+  h2 { margin: 0 0 12px; font-size: 18px; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 220px; padding: 10px; font: 14px/1.5 system-ui, sans-serif; border: 1px solid #bbb; border-radius: 6px; }
+  button { background: #1d2b3a; color: #fff; border: 0; border-radius: 6px; padding: 9px 14px; font-size: 14px; cursor: pointer; margin: 4px 4px 0 0; }
+  button.light { background: #e8e2d6; color: #222; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .sample-btn { background: #e8e2d6; color: #222; }
+  input[type=number] { width: 90px; padding: 6px; border: 1px solid #bbb; border-radius: 6px; }
+  label { display: inline-block; margin: 0 14px 8px 0; font-size: 14px; }
+  .score { font-size: 54px; font-weight: 700; line-height: 1; }
+  .score small { font-size: 18px; color: #666; }
+  .bar { height: 10px; background: #eee; border-radius: 5px; overflow: hidden; margin: 4px 0 10px; }
+  .bar div { height: 100%; background: #2e7d5b; }
+  .flag-red { background: #fdeceb; border: 1px solid #e57373; color: #8f1d1d; padding: 8px 10px; border-radius: 6px; margin: 6px 0; }
+  .flag-amber { background: #fff8e1; border: 1px solid #e6c25a; color: #6d4c00; padding: 8px 10px; border-radius: 6px; margin: 6px 0; }
+  .flag-none { background: #eaf5ee; border: 1px solid #8fceab; color: #1d5c36; padding: 8px 10px; border-radius: 6px; margin: 6px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  .muted { color: #666; font-size: 13px; }
+  .counter { background: #eef4fb; border: 1px solid #9db8d6; padding: 10px; border-radius: 6px; }
+  pre { white-space: pre-wrap; word-wrap: break-word; background: #fafafa; border: 1px solid #eee; border-radius: 6px; padding: 10px; font-size: 13px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Creator Deal Desk</h1>
+  <p>Paste in a brand deal email. Get the terms, a score, and a suggested counter in seconds.</p>
+</header>
+<main>
+  <div class="grid">
+    <section>
+      <h2>1. Paste a deal</h2>
+      <p class="muted">Try a sample first, or paste a real brand email.</p>
+      <div id="samples"></div>
+      <textarea id="dealText" placeholder="Paste the brand deal email or brief here..."></textarea>
+      <br>
+      <button id="analyzeBtn">Analyze this deal</button>
+      <button id="saveBtn" class="light" disabled>Save to history</button>
+      <button id="clearBtn" class="light">Clear</button>
+      <p id="analyzeError" class="muted"></p>
+    </section>
+
+    <section>
+      <h2>2. Verdict</h2>
+      <div id="verdictEmpty"><p class="muted">No deal analyzed yet. Paste a deal and press Analyze, or load a sample.</p></div>
+      <div id="verdict" class="hidden">
+        <div class="score"><span id="scoreNum"></span> <small>out of 100</small></div>
+        <p id="brandLine"></p>
+        <h3>Score breakdown</h3>
+        <div id="breakdown"></div>
+        <h3>Flags</h3>
+        <div id="flags"></div>
+        <h3>Suggested counter</h3>
+        <p class="counter" id="counterText"></p>
+        <h3>Summary</h3>
+        <pre id="summaryText"></pre>
+        <button id="copyBtn" class="light">Copy summary</button>
+        <h3>Extracted terms</h3>
+        <table id="termsTable"></table>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Rate card</h2>
+    <p class="muted">Your baseline rates. The score compares each offer against these.</p>
+    <label>Reel $ <input type="number" id="cardReel" min="0" step="10"></label>
+    <label>Story $ <input type="number" id="cardStory" min="0" step="10"></label>
+    <label>Post $ <input type="number" id="cardPost" min="0" step="10"></label>
+    <label>Video $ <input type="number" id="cardVideo" min="0" step="10"></label>
+    <label>CPM $ <input type="number" id="cardCpm" min="0" step="1"></label>
+    <br>
+    <button id="saveCardBtn">Save rate card</button>
+    <span id="cardMsg" class="muted"></span>
+  </section>
+
+  <section>
+    <h2>Deal history</h2>
+    <p class="muted">Tick two or more deals, then press Compare to see them side by side.</p>
+    <button id="compareBtn" disabled>Compare selected</button>
+    <button id="refreshBtn" class="light">Refresh</button>
+    <div id="history"></div>
+    <div id="compareView"></div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let lastAnalysis = null;
+
+async function api(path, opts) {
+  const res = await fetch(path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.detail || 'Request failed');
+  return data;
+}
+
+function money(n) {
+  if (n === null || n === undefined) return 'not found';
+  return '$' + Number(n).toLocaleString('en-US');
+}
+
+function plural(fmt, n) {
+  if (n <= 1) return fmt;
+  return fmt === 'story' ? 'stories' : fmt + 's';
+}
+
+async function loadSamples() {
+  const samples = await api('/api/samples');
+  const box = $('samples');
+  box.innerHTML = '';
+  samples.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'sample-btn';
+    b.textContent = s.title;
+    b.onclick = () => { $('dealText').value = s.text; $('analyzeError').textContent = ''; };
+    box.appendChild(b);
+  });
+}
+
+async function loadCard() {
+  const card = await api('/api/ratecard');
+  $('cardReel').value = card.reel;
+  $('cardStory').value = card.story;
+  $('cardPost').value = card.post;
+  $('cardVideo').value = card.video;
+  $('cardCpm').value = card.cpm;
+}
+
+function renderVerdict(a) {
+  lastAnalysis = a;
+  $('verdictEmpty').classList.add('hidden');
+  $('verdict').classList.remove('hidden');
+  $('saveBtn').disabled = false;
+  $('scoreNum').textContent = a.score;
+  $('brandLine').textContent = 'Brand: ' + (a.terms.brand || 'Unknown brand')
+    + '  |  Offer: ' + money(a.terms.rate)
+    + '  |  Card value: ' + money(a.card_value);
+  const bd = $('breakdown');
+  bd.innerHTML = '';
+  a.breakdown.forEach(item => {
+    const row = document.createElement('div');
+    row.innerHTML = '<strong>' + item.label + '</strong>: ' + item.points + ' of ' + item.max
+      + '<br><span class="muted">' + item.note + '</span>'
+      + '<div class="bar"><div style="width:' + Math.round(100 * item.points / item.max) + '%"></div></div>';
+    bd.appendChild(row);
+  });
+  const fl = $('flags');
+  fl.innerHTML = '';
+  if (!a.flags.length) {
+    const d = document.createElement('div');
+    d.className = 'flag-none';
+    d.textContent = 'No flags. Nothing in this deal hurts the creator.';
+    fl.appendChild(d);
+  }
+  a.flags.forEach(f => {
+    const d = document.createElement('div');
+    d.className = f.level === 'red' ? 'flag-red' : 'flag-amber';
+    d.textContent = (f.level === 'red' ? 'RED: ' : 'AMBER: ') + f.text;
+    fl.appendChild(d);
+  });
+  $('counterText').textContent = a.counter;
+  $('summaryText').textContent = a.summary;
+  const t = a.terms;
+  const rows = [
+    ['Brand', t.brand || 'not found'],
+    ['Rate', money(t.rate)],
+    ['Deliverables', t.deliverables.length ? t.deliverables.map(d => d.count + ' ' + plural(d.format, d.count)).join(', ') : 'not found'],
+    ['Timeline', t.timeline.days !== null ? 'due in ' + t.timeline.days + ' days' : (t.timeline.date || 'not found')],
+    ['Exclusivity', !t.exclusivity.present ? 'none' : (t.exclusivity.days !== null ? t.exclusivity.days + ' days' + (t.exclusivity.premium ? ' (premium paid)' : '') : 'yes, length not stated')],
+    ['Usage rights', t.usage.type + (t.usage.uplift ? ' (uplift included)' : '')],
+    ['Payment', t.payment.terms || 'not found'],
+    ['Rush fee', t.rush_fee ? 'yes' : 'no']
+  ];
+  const tbl = $('termsTable');
+  tbl.innerHTML = '';
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.textContent = r[0];
+    const td = document.createElement('td'); td.textContent = r[1];
+    tr.appendChild(th); tr.appendChild(td); tbl.appendChild(tr);
+  });
+}
+
+async function loadHistory() {
+  const deals = await api('/api/deals');
+  const box = $('history');
+  box.innerHTML = '';
+  if (!deals.length) {
+    box.innerHTML = '<p class="muted">No saved deals yet. Analyze a deal and press Save to history.</p>';
+    $('compareBtn').disabled = true;
+    return;
+  }
+  const tbl = document.createElement('table');
+  tbl.innerHTML = '<tr><th></th><th>Brand</th><th>Score</th><th>Saved</th><th></th></tr>';
+  deals.forEach(d => {
+    const tr = document.createElement('tr');
+    const tdCheck = document.createElement('td');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.value = d.id; cb.className = 'cmp';
+    cb.onchange = updateCompareBtn;
+    tdCheck.appendChild(cb);
+    const tdBrand = document.createElement('td'); tdBrand.textContent = d.brand;
+    const tdScore = document.createElement('td'); tdScore.textContent = d.score + ' out of 100';
+    const tdDate = document.createElement('td'); tdDate.textContent = d.created_at;
+    const tdDel = document.createElement('td');
+    const del = document.createElement('button');
+    del.className = 'light'; del.textContent = 'Delete';
+    del.onclick = async () => { await api('/api/deals/' + d.id, { method: 'DELETE' }); loadHistory(); };
+    tdDel.appendChild(del);
+    tr.appendChild(tdCheck); tr.appendChild(tdBrand); tr.appendChild(tdScore); tr.appendChild(tdDate); tr.appendChild(tdDel);
+    tbl.appendChild(tr);
+  });
+  box.appendChild(tbl);
+}
+
+function updateCompareBtn() {
+  const checked = document.querySelectorAll('.cmp:checked');
+  $('compareBtn').disabled = checked.length < 2;
+}
+
+$('analyzeBtn').onclick = async () => {
+  const text = $('dealText').value;
+  try {
+    $('analyzeError').textContent = '';
+    const a = await api('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    renderVerdict(a);
+  } catch (e) {
+    $('analyzeError').textContent = e.message;
+  }
+};
+
+$('saveBtn').onclick = async () => {
+  const text = $('dealText').value;
+  try {
+    await api('/api/deals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+    loadHistory();
+    $('analyzeError').textContent = 'Deal saved to history.';
+  } catch (e) {
+    $('analyzeError').textContent = e.message;
+  }
+};
+
+$('clearBtn').onclick = () => {
+  $('dealText').value = '';
+  $('verdict').classList.add('hidden');
+  $('verdictEmpty').classList.remove('hidden');
+  $('saveBtn').disabled = true;
+  lastAnalysis = null;
+};
+
+$('copyBtn').onclick = async () => {
+  await navigator.clipboard.writeText($('summaryText').textContent);
+  $('copyBtn').textContent = 'Copied';
+  setTimeout(() => { $('copyBtn').textContent = 'Copy summary'; }, 1500);
+};
+
+$('saveCardBtn').onclick = async () => {
+  const body = {
+    reel: Number($('cardReel').value),
+    story: Number($('cardStory').value),
+    post: Number($('cardPost').value),
+    video: Number($('cardVideo').value),
+    cpm: Number($('cardCpm').value)
+  };
+  try {
+    await api('/api/ratecard', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('cardMsg').textContent = 'Rate card saved.';
+  } catch (e) {
+    $('cardMsg').textContent = e.message;
+  }
+};
+
+$('refreshBtn').onclick = loadHistory;
+
+$('compareBtn').onclick = async () => {
+  const ids = Array.from(document.querySelectorAll('.cmp:checked')).map(c => c.value).join(',');
+  const deals = await api('/api/compare?ids=' + ids);
+  const view = $('compareView');
+  view.innerHTML = '<h3>Comparison</h3>';
+  const tbl = document.createElement('table');
+  const fields = [
+    ['Brand', d => d.brand],
+    ['Score', d => d.score + ' out of 100'],
+    ['Offer', d => money(d.extracted.rate)],
+    ['Deliverables', d => d.extracted.deliverables.map(x => x.count + ' ' + plural(x.format, x.count)).join(', ') || 'not found'],
+    ['Exclusivity', d => !d.extracted.exclusivity.present ? 'none' : (d.extracted.exclusivity.days !== null ? d.extracted.exclusivity.days + ' days' : 'yes, length not stated')],
+    ['Usage', d => d.extracted.usage.type],
+    ['Payment', d => d.extracted.payment.terms || 'not found']
+  ];
+  let head = '<tr><th></th>';
+  deals.forEach(d => { head += '<th>' + d.brand + '</th>'; });
+  head += '</tr>';
+  tbl.innerHTML = head;
+  fields.forEach(f => {
+    let row = '<tr><th>' + f[0] + '</th>';
+    deals.forEach(d => { row += '<td>' + f[1](d) + '</td>'; });
+    row += '</tr>';
+    tbl.innerHTML += row;
+  });
+  const sumRow = document.createElement('tr');
+  const sumTh = document.createElement('th'); sumTh.textContent = 'Summary';
+  sumRow.appendChild(sumTh);
+  deals.forEach(d => {
+    const td = document.createElement('td');
+    const pre = document.createElement('pre'); pre.textContent = d.summary;
+    td.appendChild(pre); sumRow.appendChild(td);
+  });
+  tbl.appendChild(sumRow);
+  view.appendChild(tbl);
+};
+
+loadSamples();
+loadCard();
+loadHistory();
+</script>
+</body>
+</html>
